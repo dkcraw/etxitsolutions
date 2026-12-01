@@ -1,12 +1,22 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { LEGACY_REDIRECTS } from "@/lib/legacy-redirects"
+import { securityHeaders } from "@/lib/security-headers.mjs"
+
+// next.config headers() only reach static files on next-on-pages, so pages get
+// the same security headers here.
+function withSecurityHeaders(response: NextResponse) {
+  for (const { key, value } of securityHeaders) response.headers.set(key, value)
+  return response
+}
 
 function redirect(location: string) {
-  return new NextResponse(null, {
-    status: 301,
-    headers: { Location: location },
-  })
+  return withSecurityHeaders(
+    new NextResponse(null, {
+      status: 301,
+      headers: { Location: location },
+    }),
+  )
 }
 
 export function middleware(request: NextRequest) {
@@ -22,7 +32,7 @@ export function middleware(request: NextRequest) {
     return redirect(new URL(`${stripped}${search}`, request.url).href)
   }
 
-  return NextResponse.next()
+  return withSecurityHeaders(NextResponse.next())
 }
 
 export const runtime = "experimental-edge"
