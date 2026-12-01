@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { contactSchema, fieldErrors, honeypotTripped } from "@/lib/contact"
 import { sendContactEmail } from "@/lib/send-contact-email"
+import { verifyTurnstile } from "@/lib/turnstile"
 
 export const runtime = "edge"
 export const dynamic = "force-dynamic"
@@ -53,6 +54,11 @@ export async function POST(request: Request) {
 
   if (honeypotTripped(parsed.data.company_website)) {
     return json({ ok: true }, 200)
+  }
+
+  const token = (payload as { turnstile_token?: unknown } | null)?.turnstile_token
+  if (!(await verifyTurnstile(token, request.headers.get("cf-connecting-ip")))) {
+    return json({ ok: false, code: "verification_failed" }, 403)
   }
 
   const result = await sendContactEmail(parsed.data)

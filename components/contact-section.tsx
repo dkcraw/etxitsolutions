@@ -7,6 +7,33 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { CONTACT_RECIPIENT, contactSchema, fieldErrors } from "@/lib/contact"
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile"
+
+type TurnstileApi = {
+  render: (el: HTMLElement, options: Record<string, unknown>) => string
+  execute: (widgetId: string) => void
+  reset: (widgetId: string) => void
+  remove: (widgetId: string) => void
+}
+
+const TURNSTILE_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+
+function loadTurnstile(): Promise<TurnstileApi> {
+  const w = window as unknown as { turnstile?: TurnstileApi }
+  if (w.turnstile) return Promise.resolve(w.turnstile)
+  return new Promise((resolve, reject) => {
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SCRIPT}"]`)
+    if (!script) {
+      script = document.createElement("script")
+      script.src = TURNSTILE_SCRIPT
+      script.async = true
+      script.defer = true
+      document.head.appendChild(script)
+    }
+    script.addEventListener("load", () => (w.turnstile ? resolve(w.turnstile) : reject(new Error("turnstile"))))
+    script.addEventListener("error", () => reject(new Error("turnstile")))
+  })
+}
 
 type FormState = {
   name: string
@@ -32,6 +59,57 @@ export function ContactSection() {
   const [status, setStatus] = useState<Status>("idle")
   const [errorCode, setErrorCode] = useState<string | null>(null)
   const successRef = useRef<HTMLHeadingElement>(null)
+  const turnstileRef = useRef<HTMLDivElement>(null)
+  const widgetRef = useRef<{ api: TurnstileApi; id: string } | null>(null)
+  const tokenWaiterRef = useRef<((token: string | null) => void) | null>(null)
+
+  // Invisible Turnstile widget: renders nothing visible; a token is requested on submit.
+  useEffect(() => {
+    let cancelled = false
+    const settle = (token: string | null) => {
+      tokenWaiterRef.current?.(token)
+      tokenWaiterRef.current = null
+    }
+    loadTurnstile()
+      .then((api) => {
+        if (cancelled || !turnstileRef.current || widgetRef.current) return
+        const id = api.render(turnstileRef.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: "contact",
+          execution: "execute",
+          appearance: "interaction-only",
+          callback: (token: string) => settle(token),
+          "error-callback": () => settle(null),
+          "expired-callback": () => api.reset(id),
+          "timeout-callback": () => settle(null),
+        })
+        widgetRef.current = { api, id }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+      if (widgetRef.current) {
+        widgetRef.current.api.remove(widgetRef.current.id)
+        widgetRef.current = null
+      }
+    }
+  }, [])
+
+  const getTurnstileToken = () =>
+    new Promise<string | null>((resolve) => {
+      const widget = widgetRef.current
+      if (!widget) return resolve(null)
+      const timer = setTimeout(() => {
+        tokenWaiterRef.current = null
+        resolve(null)
+      }, 15000)
+      tokenWaiterRef.current = (token) => {
+        clearTimeout(timer)
+        resolve(token)
+      }
+      widget.api.reset(widget.id)
+      widget.api.execute(widget.id)
+    })
 
   useEffect(() => {
     if (status === "success") successRef.current?.focus()
@@ -62,10 +140,16 @@ export function ContactSection() {
     setStatus("submitting")
 
     try {
+      const turnstile_token = await getTurnstileToken()
+      if (!turnstile_token) {
+        setErrorCode("verification_failed")
+        setStatus("error")
+        return
+      }
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify({ ...parsed.data, turnstile_token }),
       })
       const body = (await response.json().catch(() => null)) as
         | { ok?: boolean; code?: string; errors?: Record<string, string> }
@@ -162,6 +246,7 @@ export function ContactSection() {
 
           {/* Contact Form */}
           <div className="bg-card border border-border rounded-lg p-8">
+            <div ref={turnstileRef} className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true" />
             {status === "success" ? (
               <div className="space-y-4" role="status">
                 <h3 ref={successRef} tabIndex={-1} className="text-xl font-semibold text-foreground outline-none">
