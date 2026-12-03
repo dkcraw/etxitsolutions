@@ -25,8 +25,8 @@ export const SERVICES = [
   },
   {
     icon: FileCheck,
-    title: "HIPAA Compliance",
-    text: "We secure your patients' ePHI and guide you through compliance from start to finish.",
+    title: "HIPAA Support",
+    text: "We help protect your patients' ePHI and support you along the road to compliance.",
     href: "/cybersecurity",
     cta: "HIPAA",
   },
