@@ -1,130 +1,100 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Phone, Globe, CreditCard, Menu, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { usePathname } from "next/navigation"
+import { Menu, X } from "lucide-react"
+import { CONCEPT } from "@/lib/concept"
+
+const nav = [
+  { name: "Services", href: "/#services" },
+  { name: "About", href: "/#about" },
+  { name: "Contact", href: "/#contact" },
+]
 
 const utilityLinks = [
-  {
-    name: "Bill Pay",
-    href: "https://pay.etxitsolutions.com",
-    icon: CreditCard,
-  },
-  {
-    name: "Client Portal",
-    href: "https://etxitsolutions.itclientportal.com/ClientPortal/Login.aspx",
-    icon: Globe,
-  },
+  { name: "Client Portal", href: "https://etxitsolutions.itclientportal.com/ClientPortal/Login.aspx" },
+  { name: "Bill Pay", href: "https://pay.etxitsolutions.com" },
 ]
 
 export function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  const overlay = CONCEPT.headerOverlayHome && pathname === "/" && !scrolled && !open
+  const onDark = CONCEPT.dark || overlay
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-      {/* Top Bar */}
-      <div className="border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-end items-center gap-6 text-sm">
+    <header className="site-header" data-overlay={overlay} data-scrolled={scrolled || open}>
+      <div className="wrap header-row">
+        <Link href="/" className="header-logo" aria-label="ETX IT Solutions home">
+          <img
+            src={onDark ? "/brand/logo-reverse.svg" : "/brand/logo.svg"}
+            alt="ETX IT Solutions"
+            width={128}
+            height={67}
+          />
+        </Link>
+
+        <nav className="header-nav" aria-label="Main">
+          {nav.map((item) => (
+            <Link key={item.name} href={item.href} className="nav-link">
+              {item.name}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="header-actions">
           {utilityLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-            >
-              <link.icon className="w-4 h-4" />
-              <span className="hidden sm:inline">{link.name}</span>
+            <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" className="util-link">
+              {link.name}
             </a>
           ))}
-          <a
-            href="tel:936-674-5440"
-            className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-          >
-            <Phone className="w-4 h-4" />
-            <span>936-674-5440</span>
+          <a href="tel:+19366745440" className="btn btn-sm header-call">
+            936-674-5440
           </a>
         </div>
+
+        <button
+          type="button"
+          className="menu-btn"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
 
-      {/* Main Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-15">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl font-bold tracking-tight">
-              <span className="text-primary">ETX</span>
-              <span className="text-foreground"> IT</span>
-            </span>
-            <span className="text-xs text-muted-foreground uppercase tracking-widest hidden sm:block">Solutions</span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {["Home", "Services", "About", "Contact"].map((item) => (
-              <Link
-                key={item}
-                href={`/#${item.toLowerCase()}`}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors relative group"
-              >
-                {item}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
+      {open ? (
+        <div className="mobile-menu">
+          <nav className="wrap" aria-label="Mobile">
+            {nav.map((item) => (
+              <Link key={item.name} href={item.href} className="mobile-link" onClick={() => setOpen(false)}>
+                {item.name}
               </Link>
             ))}
-          </nav>
-
-          {/* CTA Button */}
-          <div className="hidden md:block">
-            <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
-              <a href="/#contact">Get Started</a>
-            </Button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button className="md:hidden p-2 text-foreground" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border bg-background">
-          <nav className="flex flex-col p-4 gap-4">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <div className="mobile-utility">
               {utilityLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <link.icon className="w-4 h-4" />
-                  <span>{link.name}</span>
+                <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.name}
                 </a>
               ))}
             </div>
-            {["Home", "About", "Services", "Contact"].map((item) => (
-              <Link
-                key={item}
-                href={`/#${item.toLowerCase()}`}
-                className="text-base font-medium text-foreground py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {item}
-              </Link>
-            ))}
-            <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 w-full mt-2">
-              <a href="/#contact" onClick={() => setMobileMenuOpen(false)}>
-                Get Started
-              </a>
-            </Button>
+            <a href="tel:+19366745440" className="btn btn-primary w-full mt-6">
+              Call 936-674-5440
+            </a>
           </nav>
         </div>
-      )}
+      ) : null}
     </header>
   )
 }
