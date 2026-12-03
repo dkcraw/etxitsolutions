@@ -10,6 +10,13 @@ export const SERVICES_HEADING = "Tech services for every stage of your business"
 
 export const SERVICES = [
   {
+    icon: Cable,
+    title: "Structured Cabling & Projects",
+    text: "Cat6, Cat6A, and fiber, dressed, labeled, tested, and documented. Network room build-outs too.",
+    href: "/structured-cabling",
+    cta: "Cabling",
+  },
+  {
     icon: Monitor,
     title: "Managed IT Support",
     text: "Outsource your IT to us, from day-to-day support to projects and network growth.",
@@ -36,13 +43,6 @@ export const SERVICES = [
     text: "Websites, social media, and online advertising that bring in leads and sales.",
     href: "/#contact",
     cta: "Talk to us",
-  },
-  {
-    icon: Cable,
-    title: "Structured Cabling & Projects",
-    text: "Cat6, Cat6A, and fiber, dressed, labeled, tested, and documented. Network room build-outs too.",
-    href: "/structured-cabling",
-    cta: "Cabling",
   },
 ] as const
 

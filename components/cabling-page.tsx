@@ -1,3 +1,5 @@
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { ContactCta, Eyebrow, InfoCards, InteriorShell } from "@/components/interior"
 import { TOWNS } from "@/lib/towns"
 import { ORG_ID, SITE_URL } from "@/lib/site"
@@ -38,6 +40,34 @@ const included = [
   },
 ]
 
+const gcItems = [
+  "Cat6 and Cat6A, fiber, and racks",
+  "Wi-Fi, cameras, and access control",
+  "Work from your plans and specs",
+  "Bid support",
+  "Every link tested and labeled",
+  "Test results and labeled documentation at closeout",
+]
+
+const faqs = [
+  {
+    q: "Can you bid from plans and specs?",
+    a: "Yes. Send the plans, the low-voltage spec sections if there are any, and the bid date. We will tell you what else we need to see before we price it.",
+  },
+  {
+    q: "What do you hand over at closeout?",
+    a: "Test results for every link, labeled ends, and a list of what was installed and where each run lands.",
+  },
+  {
+    q: "Do you handle cameras and access control too?",
+    a: "Yes. We cable and install cameras and access control, so the low-voltage scope can be one contractor.",
+  },
+  {
+    q: "Where do you work?",
+    a: "Lufkin and East Texas, including Nacogdoches, Diboll, Livingston, Crockett, Huntington, Groveton, Corrigan, and Jasper. Ask us about jobs outside that area.",
+  },
+]
+
 const PAGE_URL = `${SITE_URL}/structured-cabling`
 
 /** Cities and counties come from the town pages so schema and site stay in step. */
@@ -68,6 +98,14 @@ export function cablingJsonLd() {
         areaServed: SERVICE_AREA,
       },
       {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a },
+        })),
+      },
+      {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
@@ -93,6 +131,32 @@ export function CablingPage() {
             ))}
           </div>
           <InfoCards title="What a cabling project includes" items={included} />
+          <section className="mt-20 max-w-3xl">
+            <h2 className="t-h2">Working with general contractors</h2>
+            <p className="t-body muted mt-4">
+              We run low-voltage cabling on new construction and renovation jobs, from your plans and specs.
+            </p>
+            <ul className="gc-list t-body">
+              {gcItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <Link href="/#contact" className="btn btn-primary mt-8">
+              Send us your plans
+              <ArrowRight className="arrow w-4 h-4" />
+            </Link>
+          </section>
+          <section className="mt-20 max-w-3xl">
+            <h2 className="t-h2">Questions from contractors</h2>
+            <div className="faq-list">
+              {faqs.map((faq) => (
+                <details key={faq.q} className="faq-item">
+                  <summary className="t-body">{faq.q}</summary>
+                  <p className="t-card muted">{faq.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
           <ContactCta
             heading="Tell us about the building"
             body="Call 936-674-5440 or send a message. Include the address, whether people will be working during the install, and whether you already have drawings."

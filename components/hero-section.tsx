@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { HERO } from "@/lib/home-content"
 
@@ -59,6 +60,9 @@ export function HeroSection() {
             Schedule a consultation
             <ArrowRight className="arrow w-4 h-4" />
           </a>
+          <Link href="/structured-cabling" className="btn btn-lg cta-ghost">
+            Structured cabling
+          </Link>
           <a href="tel:+19366745440" className="hero-d-call">
             or call 936-674-5440
           </a>
