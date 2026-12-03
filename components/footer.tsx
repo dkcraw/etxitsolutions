@@ -8,7 +8,7 @@ const footerLinks = {
   services: [
     { name: "Managed IT Support", href: "/#services" },
     { name: "Infrastructure & Security", href: "/#services" },
-    { name: "HIPAA Compliance", href: "/#services" },
+    { name: "HIPAA Support", href: "/#services" },
     { name: "Websites & Social Media", href: "/#services" },
     { name: "Structured Cabling & Projects", href: "/structured-cabling" },
   ],

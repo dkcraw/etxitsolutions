@@ -4,7 +4,7 @@ import { townJsonLd, type Town } from "@/lib/towns"
 const services = [
   "Managed IT support",
   "Infrastructure and security",
-  "HIPAA compliance",
+  "HIPAA support",
   "Websites and social media",
   "Structured cabling",
 ]
