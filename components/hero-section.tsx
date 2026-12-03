@@ -1,80 +1,67 @@
+"use client"
+
+import { useEffect, useRef } from "react"
 import { ArrowRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { HERO } from "@/lib/home-content"
+
+const layers = [
+  { src: "/brand/forest-row1.webp", speed: 0.12 },
+  { src: "/brand/forest-row2.webp", speed: 0.24 },
+  { src: "/brand/forest-row3.webp", speed: 0.4 },
+]
 
 export function HeroSection() {
+  const ref = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let raf = 0
+    let px = 0
+    const update = () => {
+      raf = 0
+      el.style.setProperty("--sy", String(Math.min(window.scrollY, window.innerHeight)))
+      el.style.setProperty("--mx", String(px))
+    }
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    const onMove = (e: PointerEvent) => {
+      px = e.clientX / window.innerWidth - 0.5
+      queue()
+    }
+    update()
+    window.addEventListener("scroll", queue, { passive: true })
+    window.addEventListener("pointermove", onMove, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", queue)
+      window.removeEventListener("pointermove", onMove)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/modern-office-workspace-with-computers-and-technol.jpg"
-          alt=""
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-background/85" />
+    <section id="home" ref={ref} className="hero-d">
+      <div className="hero-d-layers" aria-hidden="true">
+        {layers.map((layer, i) => (
+          <div
+            key={layer.src}
+            className="hero-d-layer"
+            style={{ backgroundImage: `url(${layer.src})`, ["--speed" as string]: layer.speed, ["--depth" as string]: i + 1 }}
+          />
+        ))}
       </div>
-
-      {/* Grid Pattern Overlay */}
-      <div
-        className="absolute inset-0 z-0 opacity-5"
-        style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-                           linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-          backgroundSize: "50px 50px",
-        }}
-      />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl">
-          {/* Eyebrow */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="h-px w-12 bg-primary" />
-            <span className="text-primary text-sm font-medium uppercase tracking-wider">East Texas IT Solutions</span>
-          </div>
-
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight mb-6 text-balance">
-            Managed <span className="text-primary">IT support</span> for{" "}
-            <span className="text-muted-foreground">East Texas</span>
-          </h1>
-
-          {/* Subheadline */}
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mb-10 leading-relaxed">
-            We are your dedicated digital partner, guiding you through the intricate world of information technology.
-            From managed IT support to cybersecurity, we ensure your business thrives in today&apos;s digital landscape.
-          </p>
-
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 group">
-              <a href="#contact">
-                Schedule a Consultation
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </a>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-border text-foreground hover:bg-secondary bg-transparent"
-            >
-              <a href="#services">Explore Our Services</a>
-            </Button>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-8 mt-16 pt-16 border-t border-border">
-            {[
-              { value: "15+", label: "Years Experience" },
-              { value: "200+", label: "Clients Served" },
-              { value: "24/7", label: "Support Available" },
-            ].map((stat) => (
-              <div key={stat.label}>
-                <div className="text-3xl sm:text-4xl font-bold text-primary">{stat.value}</div>
-                <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
-              </div>
-            ))}
-          </div>
+      <div className="wrap hero-d-inner">
+        <h1 className="t-h1 rise">{HERO.title}</h1>
+        <p className="t-lead hero-d-lead rise rise-1">{HERO.lead}</p>
+        <div className="hero-d-actions rise rise-2">
+          <a href="#contact" className="btn btn-lg btn-light">
+            Schedule a consultation
+            <ArrowRight className="arrow w-4 h-4" />
+          </a>
+          <a href="tel:+19366745440" className="hero-d-call">
+            or call 936-674-5440
+          </a>
         </div>
       </div>
     </section>
