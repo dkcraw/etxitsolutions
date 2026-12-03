@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter, Geist_Mono } from "next/font/google"
+import { Manrope } from "next/font/google"
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -10,8 +10,8 @@ import {
 } from "@/lib/site"
 import "./globals.css"
 
-const _inter = Inter({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const fontBody = Manrope({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-body", display: "swap" })
+const fontDisplay = fontBody
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -71,7 +71,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`font-sans antialiased`}>
+      <body className={`${fontBody.variable} ${fontDisplay.variable} font-sans antialiased`}>
+        <noscript>
+          <style>{`.reveal{opacity:1!important;transform:none!important}.about-c-statement span{opacity:1!important}`}</style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
