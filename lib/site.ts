@@ -19,6 +19,9 @@ export const SITE_ADDRESS = {
   addressCountry: "US",
 } as const
 
+/** Stable @id so other pages' schema can point at the one business entity. */
+export const ORG_ID = `${SITE_URL}/#organization`
+
 export const SITE_EMAIL = "contact@etxitsolutions.com"
 
 export const SITE_LOGO = `${SITE_URL}/etx-logo.png`
@@ -54,10 +57,12 @@ export function pageMetadata({
   title,
   description,
   path,
+  imageAlt = "ETX IT Solutions — managed IT and cybersecurity in Lufkin, Texas",
 }: {
   title: string
   description: string
   path: string
+  imageAlt?: string
 }): Metadata {
   const url = `${SITE_URL}${path}`
   return {
@@ -74,7 +79,7 @@ export function pageMetadata({
       images: [
         {
           url: "/modern-office-workspace-with-computers-and-technol.jpg",
-          alt: "ETX IT Solutions — managed IT and cybersecurity in Lufkin, Texas",
+          alt: imageAlt,
         },
       ],
     },
@@ -89,6 +94,7 @@ export function pageMetadata({
 export const localBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "ProfessionalService"],
+  "@id": ORG_ID,
   name: SITE_NAME,
   url: SITE_URL,
   logo: SITE_LOGO,
@@ -107,4 +113,24 @@ export const localBusinessJsonLd = {
     { "@type": "AdministrativeArea", name: "Angelina County" },
     { "@type": "Place", name: "East Texas" },
   ],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "ETX IT Solutions services",
+    itemListElement: [
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Managed IT support" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Cybersecurity and HIPAA compliance support" } },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: "Structured cabling and low-voltage installation",
+          url: `${SITE_URL}/structured-cabling`,
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: "Security camera and access control installation" },
+      },
+    ],
+  },
 }

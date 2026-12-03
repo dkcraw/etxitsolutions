@@ -1,5 +1,6 @@
 import { ContactCta, Eyebrow, InfoCards, InteriorShell } from "@/components/interior"
-import { SITE_EMAIL, SITE_NAME, SITE_TELEPHONE, SITE_URL, postalAddressJsonLd } from "@/lib/site"
+import { TOWNS } from "@/lib/towns"
+import { ORG_ID, SITE_URL } from "@/lib/site"
 
 const paragraphs = [
   "Structured cabling is the permanent wiring in a building: the copper and fiber that phones, computers, cameras, and access control plug into. ETX IT Solutions does this as project work from the office at 315 E. Lufkin Ave. in Lufkin. It sits beside managed IT, not inside a monthly support plan. A client can hire one, the other, or both.",
@@ -37,26 +38,42 @@ const included = [
   },
 ]
 
+const PAGE_URL = `${SITE_URL}/structured-cabling`
+
+/** Cities and counties come from the town pages so schema and site stay in step. */
+const SERVICE_AREA = [
+  ...TOWNS.map((town) => ({ "@type": "City", name: town.city })),
+  ...[...new Set(TOWNS.map((town) => town.county))].map((county) => ({
+    "@type": "AdministrativeArea",
+    name: `${county}, Texas`,
+  })),
+  { "@type": "Place", name: "East Texas" },
+  { "@type": "State", name: "Texas" },
+]
+
 export function cablingJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Structured Cabling & Projects",
-    serviceType: "Structured cabling installation",
-    url: `${SITE_URL}/structured-cabling`,
-    description:
-      "Cat6, Cat6A, and fiber installation, including bank-branch retrofits and network room build-outs, from ETX IT Solutions in Lufkin, Texas.",
-    provider: {
-      "@type": ["LocalBusiness", "ProfessionalService"],
-      name: SITE_NAME,
-      url: SITE_URL,
-      telephone: SITE_TELEPHONE,
-      email: SITE_EMAIL,
-      address: postalAddressJsonLd(),
-    },
-    areaServed: [
-      { "@type": "City", name: "Lufkin" },
-      { "@type": "Place", name: "East Texas" },
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${PAGE_URL}#service`,
+        name: "Structured Cabling & Low-Voltage Installation",
+        serviceType: ["Structured cabling", "Low-voltage cabling"],
+        url: PAGE_URL,
+        description:
+          "Cat6, Cat6A, and fiber installation, racks, testing, and labeled documentation for new construction and retrofits, including bank-branch work and network room build-outs, from ETX IT Solutions in Lufkin, Texas.",
+        provider: { "@id": ORG_ID },
+        audience: { "@type": "BusinessAudience", audienceType: "General contractors and building owners" },
+        areaServed: SERVICE_AREA,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Structured Cabling", item: PAGE_URL },
+        ],
+      },
     ],
   }
 }

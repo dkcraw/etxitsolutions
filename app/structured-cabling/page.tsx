@@ -3,10 +3,11 @@ import { CablingPage } from "@/components/cabling-page"
 import { pageMetadata } from "@/lib/site"
 
 export const metadata: Metadata = pageMetadata({
-  title: "Structured Cabling & Projects in East Texas | ETX IT Solutions",
+  title: "Low-Voltage & Structured Cabling Contractor | Lufkin, TX",
   description:
-    "Cat6, Cat6A, and fiber installation from ETX IT Solutions in Lufkin, including bank-branch retrofits and network room build-outs. Call 936-674-5440.",
+    "Low-voltage and structured cabling subcontractor in Lufkin, TX for East Texas new construction: Cat6/Cat6A, fiber, racks, testing. Call 936-674-5440.",
   path: "/structured-cabling",
+  imageAlt: "ETX IT Solutions structured cabling and low-voltage installation in Lufkin, Texas",
 })
 
 export default function Page() {
