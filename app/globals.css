@@ -310,3 +310,15 @@ textarea.field { height: auto; min-height: 8.5rem; padding: .875rem 1rem; resize
 .cta-ghost { border-color: color-mix(in srgb, #fff 40%, transparent); color: #fff; }
 .cta-ghost:hover { border-color: #fff; }
 
+
+/* Cabling page: GC section + FAQ */
+.gc-list { margin-top: 1.5rem; display: grid; gap: .625rem; }
+.gc-list li { position: relative; padding-left: 1.25rem; }
+.gc-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: .4rem; height: .4rem; border-radius: 999px; background: var(--etx-green); }
+.faq-list { margin-top: 2rem; border-bottom: 1px solid var(--border); }
+.faq-item { border-top: 1px solid var(--border); }
+.faq-item summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; font-weight: 500; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; font-size: 1.5rem; line-height: 1; color: var(--etx-green); transition: transform .25s ease; }
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item p { padding-bottom: 1.25rem; max-width: 42rem; }

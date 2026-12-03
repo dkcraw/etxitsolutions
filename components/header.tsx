@@ -8,6 +8,7 @@ import { CONCEPT } from "@/lib/concept"
 
 const nav = [
   { name: "Services", href: "/#services" },
+  { name: "Cabling", href: "/structured-cabling" },
   { name: "About", href: "/#about" },
   { name: "Contact", href: "/#contact" },
 ]
